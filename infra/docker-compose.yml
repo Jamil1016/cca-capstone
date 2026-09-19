@@ -1,0 +1,21 @@
+# Postgres 16 with the invented operations warehouse.
+#   docker compose -f infra/docker-compose.yml up -d
+#   export DATABASE_URL=postgresql://dara_readonly:dara_readonly@localhost:5433/warehouse
+# Local-demo credentials only. The agent connects as dara_readonly, never as the owner.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: warehouse
+      POSTGRES_USER: warehouse_owner
+      POSTGRES_PASSWORD: warehouse_owner
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./seed.sql:/docker-entrypoint-initdb.d/01_seed.sql:ro
+      - ./readonly_role.sql:/docker-entrypoint-initdb.d/02_readonly_role.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U warehouse_owner -d warehouse"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
