@@ -8,3 +8,8 @@ __pycache__/
 dist/
 build/
 .DS_Store
+var/
+.mypy_cache/
+.coverage
+htmlcov/
+CONVERSATION_LOG.md

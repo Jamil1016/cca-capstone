@@ -1,28 +1,64 @@
 [project]
 name = "cca-capstone"
-version = "0.1.0"
-description = "Schema-aware reporting agent — CCA-F capstone build artifact."
+version = "0.2.0"
+description = "DARA reference build: a natural-language reporting agent over typed MCP tools."
+readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.11"
 dependencies = [
-    "anthropic>=0.40",
+    "anthropic>=0.60",
+    "mcp>=1.12,<2",          # 1.x API (FastMCP); 2.x renamed it
     "pydantic>=2.7",
-    "mcp>=1.0",
+    "sqlglot==30.18.0",      # pinned: the SQL guard is tested against this exact parser
+    "psycopg[binary]>=3.2",
     "python-dotenv>=1.0",
-    "psycopg[binary]>=3.1",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
+    "pytest-cov>=5.0",
     "ruff>=0.6",
+    "mypy>=1.10",
 ]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+extend-exclude = ["infra/seed.sql"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["src/*/__main__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src"]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+warn_return_any = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+strict_equality = true
+plugins = ["pydantic.mypy"]
 
 [build-system]
 requires = ["setuptools>=68"]
