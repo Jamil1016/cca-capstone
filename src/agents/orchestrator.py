@@ -79,11 +79,17 @@ async def mcp_session(
             yield session
         return
 
+    from src.db.adapter import get_adapter
     from src.mcp_server.server import create_server
 
-    server = create_server(settings)
-    async with create_connected_server_and_client_session(server) as session:
-        yield session
+    settings = settings or load_settings()
+    adapter = get_adapter(settings)
+    try:
+        server = create_server(settings, adapter)
+        async with create_connected_server_and_client_session(server) as session:
+            yield session
+    finally:
+        adapter.close()
 
 
 def bridge_tools(mcp_tools: list[Any]) -> list[dict[str, Any]]:
@@ -148,8 +154,15 @@ class Orchestrator:
             run = _Run(question, log, TimeBudget(self.settings.time_budget_s, self._clock))
             log.log("question", question=question)
             return self._finish(run, screened)
+        # A ReplayMiss raised inside the MCP session's task group would surface wrapped in an
+        # ExceptionGroup, so carry it out of the context manager and raise it bare.
+        miss: ReplayMiss | None = None
         async with mcp_session(self.settings, transport) as session:
-            return await self.run(question, session, log=log)
+            try:
+                return await self.run(question, session, log=log)
+            except ReplayMiss as exc:
+                miss = exc
+        raise miss
 
     async def run(
         self, question: str, session: ClientSession, *, log: TraceLogger | None = None
