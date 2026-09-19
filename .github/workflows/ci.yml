@@ -1,21 +1,36 @@
-# Starter CI. Course 0f (Claude Code in Action) is where you harden this to meet its
-# acceptance criterion (lint + tests on PR + at least one Claude Code hook).
 name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, build]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - run: pip install -e ".[dev]"
-      - run: ruff check .
-      - run: pytest
-# TODO(0f): add a pre/post Claude Code hook and wire it into this workflow.
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Type-check
+        run: mypy
+      - name: Seed is reproducible
+        run: python infra/generate_seed.py --check
+      # No API key and no Docker here: the model is served from tests/cassettes (replay mode)
+      # and the warehouse is the SQLite build of infra/seed.sql.
+      - name: Tests
+        run: pytest --cov --cov-report=term --cov-fail-under=90
+      - name: Demo smoke run
+        run: python -m src.cli demo > /dev/null
