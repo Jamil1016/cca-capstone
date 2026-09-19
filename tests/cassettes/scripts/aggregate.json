@@ -1,0 +1,108 @@
+{
+  "id": "aggregate",
+  "question": "How many tasks were completed per crew last month?",
+  "note": "Hand-authored transcript: plan, one aggregate query, valid final_report.",
+  "responses": [
+    {
+      "tool_calls": [
+        {
+          "name": "make_plan",
+          "input": {
+            "steps": [
+              "Treat data_as_of 2026-06-30 as today, so last month is May 2026",
+              "Count completed tasks per crew for May 2026 by joining tasks to crews",
+              "Report the counts ordered from highest to lowest"
+            ],
+            "tables": [
+              "tasks",
+              "crews"
+            ],
+            "in_scope": true,
+            "notes": ""
+          }
+        }
+      ]
+    },
+    {
+      "text": "Counting completed tasks per crew for May 2026.",
+      "tool_calls": [
+        {
+          "name": "run_report_query",
+          "input": {
+            "sql": "SELECT c.crew_name, COUNT(*) AS tasks_completed FROM tasks t JOIN crews c ON c.crew_id = t.crew_id WHERE t.status = 'completed' AND t.completed_on >= '2026-05-01' AND t.completed_on < '2026-06-01' GROUP BY c.crew_name ORDER BY tasks_completed DESC, c.crew_name",
+            "max_rows": 50
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "final_report",
+          "input": {
+            "answer_text": "In May 2026, 47 tasks were completed across 10 crews. Crew Golf completed the most (7), followed by Crew Alpha (6); Crew Echo and Crew Juliet completed the fewest (3 each).",
+            "sql_used": [
+              "SELECT c.crew_name, COUNT(*) AS tasks_completed FROM tasks t JOIN crews c ON c.crew_id = t.crew_id WHERE t.status = 'completed' AND t.completed_on >= '2026-05-01' AND t.completed_on < '2026-06-01' GROUP BY c.crew_name ORDER BY tasks_completed DESC, c.crew_name"
+            ],
+            "columns": [
+              "crew_name",
+              "tasks_completed"
+            ],
+            "rows": [
+              [
+                "Crew Golf",
+                7
+              ],
+              [
+                "Crew Alpha",
+                6
+              ],
+              [
+                "Crew Bravo",
+                5
+              ],
+              [
+                "Crew Charlie",
+                5
+              ],
+              [
+                "Crew Delta",
+                5
+              ],
+              [
+                "Crew Hotel",
+                5
+              ],
+              [
+                "Crew Foxtrot",
+                4
+              ],
+              [
+                "Crew India",
+                4
+              ],
+              [
+                "Crew Echo",
+                3
+              ],
+              [
+                "Crew Juliet",
+                3
+              ]
+            ],
+            "assumptions": [
+              "'Last month' means May 2026 because the warehouse data runs to 2026-06-30",
+              "A task counts in the month of its completed_on date and only when status is 'completed'"
+            ],
+            "confidence": 0.93,
+            "in_scope": true,
+            "follow_up_questions": [
+              "How does this compare with April 2026?",
+              "How many hours did each crew log in May 2026?"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

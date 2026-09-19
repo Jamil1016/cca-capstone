@@ -1,0 +1,23 @@
+{
+  "id": "model_out_of_scope",
+  "question": "What will the weather be at the Fenwick yard next week?",
+  "note": "Hand-authored transcript: the plan step reports the question is out of scope.",
+  "responses": [
+    {
+      "tool_calls": [
+        {
+          "name": "make_plan",
+          "input": {
+            "steps": [
+              "Check the schema for weather or forecast data",
+              "None exists, so report the question as out of scope"
+            ],
+            "tables": [],
+            "in_scope": false,
+            "notes": "The warehouse has sites, projects, tasks, timesheets and invoices; nothing about weather."
+          }
+        }
+      ]
+    }
+  ]
+}

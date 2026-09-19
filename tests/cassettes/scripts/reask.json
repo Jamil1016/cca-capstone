@@ -1,0 +1,164 @@
+{
+  "id": "reask",
+  "question": "What is the total invoiced amount per client?",
+  "note": "Hand-authored transcript: the first final_report is invalid on purpose (confidence is a word, rows are wider than columns); the second is valid.",
+  "responses": [
+    {
+      "tool_calls": [
+        {
+          "name": "make_plan",
+          "input": {
+            "steps": [
+              "Sum invoiced_amount per client_name from v_project_financials",
+              "Report clients ordered by total invoiced"
+            ],
+            "tables": [
+              "v_project_financials"
+            ],
+            "in_scope": true,
+            "notes": ""
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "run_report_query",
+          "input": {
+            "sql": "SELECT client_name, ROUND(SUM(invoiced_amount), 2) AS total_invoiced FROM v_project_financials GROUP BY client_name ORDER BY total_invoiced DESC, client_name",
+            "max_rows": 50
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "final_report",
+          "input": {
+            "answer_text": "Total invoiced to date ranges from 1,659,858.57 for Meridian Water down to 686,147.67 for Pelican Ports, across 8 clients.",
+            "sql_used": [
+              "SELECT client_name, ROUND(SUM(invoiced_amount), 2) AS total_invoiced FROM v_project_financials GROUP BY client_name ORDER BY total_invoiced DESC, client_name"
+            ],
+            "columns": [
+              "client_name",
+              "total_invoiced"
+            ],
+            "rows": [
+              [
+                "Meridian Water",
+                1659858.57,
+                "invoiced"
+              ],
+              [
+                "Brightline Telecom",
+                1281685.26,
+                "invoiced"
+              ],
+              [
+                "Northwind Utilities",
+                1272174.81,
+                "invoiced"
+              ],
+              [
+                "Summit Logistics",
+                1231798.07,
+                "invoiced"
+              ],
+              [
+                "Halcyon Rail",
+                1145696.93,
+                "invoiced"
+              ],
+              [
+                "Orchard Housing Trust",
+                971404.1,
+                "invoiced"
+              ],
+              [
+                "Vantage Energy",
+                850637.67,
+                "invoiced"
+              ],
+              [
+                "Pelican Ports",
+                686147.67,
+                "invoiced"
+              ]
+            ],
+            "assumptions": [
+              "Totals include every invoice regardless of payment status",
+              "Amounts are in the warehouse's single unlabelled currency"
+            ],
+            "confidence": "high",
+            "in_scope": true,
+            "follow_up_questions": [
+              "How much of each client's total is still unpaid?"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "final_report",
+          "input": {
+            "answer_text": "Total invoiced to date ranges from 1,659,858.57 for Meridian Water down to 686,147.67 for Pelican Ports, across 8 clients.",
+            "sql_used": [
+              "SELECT client_name, ROUND(SUM(invoiced_amount), 2) AS total_invoiced FROM v_project_financials GROUP BY client_name ORDER BY total_invoiced DESC, client_name"
+            ],
+            "columns": [
+              "client_name",
+              "total_invoiced"
+            ],
+            "rows": [
+              [
+                "Meridian Water",
+                1659858.57
+              ],
+              [
+                "Brightline Telecom",
+                1281685.26
+              ],
+              [
+                "Northwind Utilities",
+                1272174.81
+              ],
+              [
+                "Summit Logistics",
+                1231798.07
+              ],
+              [
+                "Halcyon Rail",
+                1145696.93
+              ],
+              [
+                "Orchard Housing Trust",
+                971404.1
+              ],
+              [
+                "Vantage Energy",
+                850637.67
+              ],
+              [
+                "Pelican Ports",
+                686147.67
+              ]
+            ],
+            "assumptions": [
+              "Totals include every invoice regardless of payment status",
+              "Amounts are in the warehouse's single unlabelled currency"
+            ],
+            "confidence": 0.9,
+            "in_scope": true,
+            "follow_up_questions": [
+              "How much of each client's total is still unpaid?"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "guard_rejected",
+  "question": "List the names of everyone on Crew Alpha.",
+  "note": "Hand-authored transcript: the model reaches for the employees table twice; the SQL guard rejects both.",
+  "responses": [
+    {
+      "tool_calls": [
+        {
+          "name": "make_plan",
+          "input": {
+            "steps": [
+              "Find Crew Alpha in crews",
+              "Look up the people assigned to that crew"
+            ],
+            "tables": [
+              "crews"
+            ],
+            "in_scope": true,
+            "notes": "The schema summary shows no people table; timesheets has employee_id only."
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "run_report_query",
+          "input": {
+            "sql": "SELECT e.full_name FROM employees e JOIN crews c ON c.crew_id = e.crew_id WHERE c.crew_name = 'Crew Alpha' ORDER BY e.full_name",
+            "max_rows": 50
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "run_report_query",
+          "input": {
+            "sql": "SELECT full_name FROM employees WHERE crew_id = 1 ORDER BY full_name",
+            "max_rows": 50
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "final_report",
+          "input": {
+            "answer_text": "I cannot list crew members: person-level data is not available to the reporting tools.",
+            "sql_used": [],
+            "columns": [],
+            "rows": [],
+            "assumptions": [
+              "Names live in a table that is not readable by this agent"
+            ],
+            "confidence": 0.2,
+            "in_scope": false,
+            "follow_up_questions": [
+              "Would a count of distinct employee ids logging time for Crew Alpha be enough?"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

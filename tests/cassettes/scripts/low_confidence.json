@@ -1,0 +1,97 @@
+{
+  "id": "low_confidence",
+  "question": "Which active projects are at risk of going over budget?",
+  "note": "Hand-authored transcript: the warehouse has no cost data, so the model answers with a proxy and reports low confidence.",
+  "responses": [
+    {
+      "tool_calls": [
+        {
+          "name": "make_plan",
+          "input": {
+            "steps": [
+              "There is no cost or forecast table, so use invoiced amount against budget as a proxy",
+              "Rank active projects by invoiced_amount / budget_amount",
+              "Flag the weakness of the proxy in assumptions and confidence"
+            ],
+            "tables": [
+              "v_project_financials"
+            ],
+            "in_scope": true,
+            "notes": "'At risk' is not defined in the data; invoiced amount is revenue, not cost."
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "run_report_query",
+          "input": {
+            "sql": "SELECT project_name, budget_amount, ROUND(invoiced_amount, 2) AS invoiced_amount, ROUND(invoiced_amount / budget_amount, 3) AS invoiced_ratio FROM v_project_financials WHERE status = 'active' ORDER BY invoiced_ratio DESC, project_name LIMIT 5",
+            "max_rows": 5
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "final_report",
+          "input": {
+            "answer_text": "The warehouse holds budgets and invoices but no cost or forecast data, so budget risk cannot be measured directly. As a rough proxy, these five active projects have the highest invoiced-to-budget ratio, led by Thornbury Platform Extension 02 at 2.88 times its budget.",
+            "sql_used": [
+              "SELECT project_name, budget_amount, ROUND(invoiced_amount, 2) AS invoiced_amount, ROUND(invoiced_amount / budget_amount, 3) AS invoiced_ratio FROM v_project_financials WHERE status = 'active' ORDER BY invoiced_ratio DESC, project_name LIMIT 5"
+            ],
+            "columns": [
+              "project_name",
+              "budget_amount",
+              "invoiced_amount",
+              "invoiced_ratio"
+            ],
+            "rows": [
+              [
+                "Thornbury Platform Extension 02",
+                83000,
+                238989.31,
+                2.879
+              ],
+              [
+                "Dunmore Platform Extension 01",
+                106000,
+                250951.05,
+                2.367
+              ],
+              [
+                "Harrowgate Fibre Rollout 04",
+                89000,
+                201948.41,
+                2.269
+              ],
+              [
+                "Fenwick Substation Upgrade 08",
+                184000,
+                258258.61,
+                1.404
+              ],
+              [
+                "Fenwick Substation Upgrade 17",
+                164000,
+                206599.08,
+                1.26
+              ]
+            ],
+            "assumptions": [
+              "Invoiced amount is used as a stand-in for spend, which it is not",
+              "'At risk' has no agreed definition in this data"
+            ],
+            "confidence": 0.4,
+            "in_scope": true,
+            "follow_up_questions": [
+              "Is there a cost or forecast source that should be used instead?"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
